@@ -30,6 +30,9 @@
   --color-accent-foreground: #094367;
   --color-background: #f7f8fa;
   --color-card: #ffffff;
+  /* Channel form of the two surfaces, read by tailwind.config.ts (bg-background, bg-card…). */
+  --rgb-background: 247 248 250;
+  --rgb-card: 255 255 255;
   --color-foreground: #0f172a;
   --color-border: rgba(9, 67, 103, 0.08);
   --color-success: #16a34a;
@@ -45,6 +48,8 @@
   --color-accent-foreground: #0f0b1e;
   --color-background: #0a1620;
   --color-card: #10222f;
+  --rgb-background: 10 22 32;
+  --rgb-card: 16 34 47;
   --color-foreground: #f1f5f9;
   --color-border: rgba(241, 245, 249, 0.08);
   --color-success: #22c55e;
@@ -213,8 +218,23 @@ body {
    the bar is actually shown (never on provider/admin/auth surfaces). Honors the iPhone safe area. */
 @media (max-width: 1023px) {
   body.has-customer-bottom-nav {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    /* 2026-12-11: the bar now FLOATS (≈4rem tall, lifted ≥0.75rem above the safe area) — reserve its
+       height + lift + a 0.75rem breathing gap so the last control stays clear of it. */
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
+}
+
+/* 2026-12-11 — "Omani sands" app shell (owner-approved design direction). CUSTOMER surfaces only:
+   exactly the routes that render the shared customer bottom navigation (its `data-customer-bottom-nav`
+   marker; SSR-rendered, so there is no flash). Warm sand canvas + cream cards, from the logo's sand.
+   Provider / admin / auth / static pages never match and keep today's #F7F8FA / #FFFFFF.
+   Contrast: text-foreground/60 (the lowest allowed text tier) over #F6F1E8 ≈ 4.5:1, over the cream
+   card #FFFCF6 ≈ 4.8:1 — still AA; /70 and above are unaffected in practice. */
+body:has([data-customer-bottom-nav]) {
+  --color-background: #f6f1e8;
+  --color-card: #fffcf6;
+  --rgb-background: 246 241 232;
+  --rgb-card: 255 252 246;
 }
 
 /* 2026-10-15 — Provider vehicle action bars (registration upload, onboarding review, vehicle-detail

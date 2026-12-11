@@ -65,8 +65,12 @@ const config: Config = {
           DEFAULT: "#D4A05E",
           foreground: "#094367",
         },
-        background: "#F7F8FA",
-        card: "#FFFFFF",
+        // 2026-12-11 "Omani sands" app shell — background + card read CSS channel variables
+        // (globals.css) so the customer surfaces can switch to the warm sand palette while every
+        // other surface keeps EXACTLY today's values (:root defaults = #F7F8FA / #FFFFFF). The
+        // `<alpha-value>` form keeps opacity modifiers (bg-background/95, bg-card/80) working.
+        background: "rgb(var(--rgb-background) / <alpha-value>)",
+        card: "rgb(var(--rgb-card) / <alpha-value>)",
         foreground: "#0F172A",
         border: "rgba(9, 67, 103, 0.08)",
         success: "#16A34A",

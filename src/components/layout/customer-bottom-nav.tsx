@@ -17,7 +17,7 @@ import { buildBottomNavTabs, isCustomerBottomNavSurface, type BottomNavTabKey } 
 //
 // `usePathname()` from @/i18n/navigation is locale-stripped, so route-gating + active-tab matching
 // are locale-agnostic and RTL-correct. The bar is `lg:hidden` (desktop uses the header nav /
-// sidebar); on mobile it is fixed to the viewport bottom and honors the iPhone safe-area inset.
+// sidebar); on mobile it floats above the viewport bottom and honors the iPhone safe-area inset.
 // A body class (`has-customer-bottom-nav`) drives the page-content bottom padding (globals.css) so
 // content is never hidden behind the fixed bar — added/removed only while the bar is shown.
 
@@ -52,29 +52,37 @@ export function CustomerBottomNav() {
   // destination route's own server-side requireAuth (no client auth state, no duplicated authz).
   const tabs = buildBottomNavTabs(true, pathname);
 
+  // 2026-12-11 "Omani sands" app shell: a FLOATING capsule (inset from the edges, lifted above the
+  // safe area, rounded, cream card + soft navy shadow) instead of an edge-to-edge strip. The
+  // `data-customer-bottom-nav` marker also switches the customer surfaces to the sand palette
+  // (globals.css). Same five tabs, same destinations, same route gating.
   return (
     <nav
       aria-label={t("nav.marketplaceNavLabel")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      data-customer-bottom-nav=""
+      className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-40 mx-auto max-w-xl rounded-[1.75rem] border border-foreground/10 bg-card/95 shadow-[0_12px_30px_rgba(9,67,103,0.16)] backdrop-blur-md lg:hidden"
     >
-      <ul className="mx-auto flex max-w-2xl items-stretch justify-around">
+      <ul className="flex items-stretch justify-around px-1">
         {tabs.map((tab) => {
           const Icon = ICONS[tab.key];
           return (
-            <li key={tab.key} className="flex-1">
+            <li key={tab.key} className="min-w-0 flex-1">
               <Link
                 href={tab.href}
                 aria-current={tab.active ? "page" : undefined}
-                // 44px min touch target; touch-manipulation + transparent tap highlight and a
+                // ≥44px touch target; touch-manipulation + transparent tap highlight and a
                 // hover gated to real hover-capable fine pointers prevent the iOS sticky-orange state.
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+                className={`flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-[1.5rem] py-1.5 text-xs transition-colors touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
                   tab.active
-                    ? "text-primary"
-                    : "text-foreground/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
+                    ? "font-semibold text-primary"
+                    : "font-medium text-foreground/70 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
                 }`}
               >
-                <Icon size={20} strokeWidth={tab.active ? 2.25 : 1.75} aria-hidden />
-                <span className="truncate">{t(`nav.${tab.key}`)}</span>
+                {/* the active tab's icon sits on a soft navy pill — the app-style "you are here" mark */}
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${tab.active ? "bg-primary/10" : ""}`}>
+                  <Icon size={20} strokeWidth={tab.active ? 2.25 : 1.75} aria-hidden />
+                </span>
+                <span className="max-w-full truncate">{t(`nav.${tab.key}`)}</span>
               </Link>
             </li>
           );

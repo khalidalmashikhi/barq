@@ -42,10 +42,12 @@ export async function Navbar() {
   const t = await getServerTranslator("landing");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+    // 2026-12-11 "Omani sands" app shell: on phones the header is a compact app bar that blends into the
+    // canvas (no divider line, tighter padding); from lg it keeps its divider and spacing as before.
+    <header className="sticky top-0 z-40 border-b border-transparent bg-background/85 backdrop-blur-md lg:border-border">
       {/* Phase 3C Slice A — header/overflow guards: gap + min-w-0 so the right cluster can shrink,
           the logo never clips (shrink-0 + object-contain), and the row never overflows horizontally. */}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 overflow-x-clip px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 overflow-x-clip px-4 py-3 sm:px-6 lg:py-4">
         <Link href="/" className="shrink-0">
           <Logo variant="wordmark" className="h-8 w-auto object-contain sm:h-10" />
         </Link>
