@@ -163,6 +163,14 @@
     "allOman": "Celý Omán",
     "priceFrom": "Od {price}",
     "searchAria": "Hledat služby",
-    "governorateAria": "Vyberte guvernorát"
+    "governorateAria": "Vyberte guvernorát",
+    "viewAll": "Zobrazit vše",
+    "trustAria": "Proč BARQ",
+    "trustVerifiedTitle": "Ověření poskytovatelé",
+    "trustVerifiedBody": "Před zveřejněním je kontroluje tým BARQ",
+    "trustRegionsTitle": "Všechny gubernie",
+    "trustRegionsBody": "Procházejte služby podle gubernie",
+    "trustPriceTitle": "Jasná cena",
+    "trustPriceBody": "Celkovou částku uvidíte před odesláním žádosti"
   }
 }

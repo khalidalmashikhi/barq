@@ -163,6 +163,14 @@
     "allOman": "كل عُمان",
     "priceFrom": "من {price}",
     "searchAria": "ابحث عن الخدمات",
-    "governorateAria": "اختر المحافظة"
+    "governorateAria": "اختر المحافظة",
+    "viewAll": "عرض الكل",
+    "trustAria": "لماذا برق",
+    "trustVerifiedTitle": "مزودون موثّقون",
+    "trustVerifiedBody": "يراجعهم فريق برق قبل النشر",
+    "trustRegionsTitle": "كل المحافظات",
+    "trustRegionsBody": "تصفّح الخدمات حسب المحافظة",
+    "trustPriceTitle": "سعر واضح",
+    "trustPriceBody": "ترى المجموع قبل إرسال الطلب"
   }
 }
