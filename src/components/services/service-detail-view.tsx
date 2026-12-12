@@ -129,7 +129,7 @@ export async function ServiceDetailView({
           links (no client JS, no scroll-spy) to the page's own real
           sections below; orients visitors on what is otherwise a
           long single-scroll page. */}
-      <nav className="sticky top-[74px] z-10 -mx-6 flex gap-6 overflow-x-auto border-b border-border bg-background/95 px-6 py-3 backdrop-blur-sm">
+      <nav className="sticky top-[68px] z-10 lg:top-[78px] -mx-6 flex gap-6 overflow-x-auto border-b border-border bg-background/95 px-6 py-3 backdrop-blur-sm">
         <a href="#overview" className="shrink-0 text-sm font-medium text-foreground/60 transition-colors hover:text-primary">{t("overviewNavLabel")}</a>
         <a href="#meeting-point" className="shrink-0 text-sm font-medium text-foreground/60 transition-colors hover:text-primary">{t("meetingPointTitle")}</a>
         <a href="#safety" className="shrink-0 text-sm font-medium text-foreground/60 transition-colors hover:text-primary">{t("safetyTitle")}</a>
@@ -160,10 +160,10 @@ export async function ServiceDetailView({
               authored it (Service Information Model). Legacy services with none omit the whole
               grid rather than showing "Not specified" placeholders. */}
           {(regionKey || info.durationMinutes !== null || bookingSize) && (
-            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4 rounded-[1.75rem] border border-foreground/10 bg-card p-5 sm:grid-cols-2">
               {regionKey && (
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <MapPin size={18} strokeWidth={1.75} />
                   </span>
                   <div className="flex flex-col">
@@ -174,7 +174,7 @@ export async function ServiceDetailView({
               )}
               {info.durationMinutes !== null && (
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Clock size={18} strokeWidth={1.75} />
                   </span>
                   <div className="flex flex-col">
@@ -185,7 +185,7 @@ export async function ServiceDetailView({
               )}
               {bookingSize && (
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <Users size={18} strokeWidth={1.75} />
                   </span>
                   <div className="flex flex-col">
@@ -210,7 +210,7 @@ export async function ServiceDetailView({
                   // server/UTC day — a slot at 21:00Z is already tomorrow in Muscat.
                   const isToday = isOmanToday(date);
                   return (
-                    <div key={slot.id} className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4">
+                    <div key={slot.id} className="flex flex-col gap-1 rounded-[1.4rem] border border-foreground/10 bg-card p-4">
                       <span className="text-sm font-medium text-foreground">
                         {isToday ? t("todayLabel") : formatDate(date, locale, { weekday: "long", day: "numeric", month: "long" })}
                       </span>
@@ -318,7 +318,7 @@ export async function ServiceDetailView({
             <h2 className="mb-5 text-lg font-semibold text-foreground">{t("faqTitle")}</h2>
             <div className="flex flex-col gap-2">
               {(["faqBooking", "faqCancellation", "faqContact"] as const).map((key) => (
-                <details key={key} className="group rounded-2xl border border-border bg-card p-4 open:pb-4">
+                <details key={key} className="group rounded-[1.4rem] border border-foreground/10 bg-card p-4 open:pb-4">
                   <summary className="cursor-pointer list-none text-sm font-medium text-foreground marker:content-none">
                     {t(`${key}Question`)}
                   </summary>
@@ -331,7 +331,7 @@ export async function ServiceDetailView({
 
         <div className="lg:col-span-1">
           <div className="flex flex-col gap-3 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-premium-lg">
+            <div className="rounded-[1.75rem] border border-foreground/10 bg-card p-6 text-center shadow-premium-lg">
               <p className="text-xs font-medium text-foreground/60">{tBooking("priceLabel")}</p>
               {/* Price with its display unit appended when present (Gate 4). Unit is
                   display metadata only — no total is computed from it. */}
@@ -414,6 +414,43 @@ export async function ServiceDetailView({
             <BookingTrustPanel />
           </div>
         </div>
+      </div>
+
+      {/* 2026-12-13 "Omani sands" design phase 3 — MOBILE booking bar. Sticks just above the floating
+          customer bottom nav (same 5.5rem + safe-area reserve as globals.css) so the price and the
+          next step are always in reach on a long page; desktop keeps the sticky sidebar card above.
+          It mirrors that card's rules EXACTLY: an active "Book now" link only when the service is
+          really bookable in PUBLIC mode, the honest disabled reason otherwise, and a disabled
+          placeholder in provider/admin previews — never a new booking path. */}
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 rounded-[1.75rem] border border-foreground/10 bg-card/95 py-2.5 pe-2.5 ps-5 shadow-[0_12px_30px_rgba(9,67,103,0.16)] backdrop-blur-md lg:hidden">
+        <div className="min-w-0">
+          <p className="text-xs text-foreground/70">{tBooking("priceLabel")}</p>
+          <p className="truncate text-base font-bold text-primary">{priceDisplay ?? t("priceUnavailableLabel")}</p>
+        </div>
+        {mode === "public" ? (
+          canBook ? (
+            <Link
+              href={`/services/${service.id}/book`}
+              className="flex min-h-11 shrink-0 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            >
+              {t("bookNowButton")}
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="flex min-h-11 max-w-[55%] shrink-0 cursor-not-allowed items-center rounded-full bg-foreground/10 px-4 text-center text-sm font-medium leading-tight text-foreground/70"
+            >
+              {unavailableCtaLabel}
+            </span>
+          )
+        ) : (
+          <span
+            aria-disabled="true"
+            className="flex min-h-11 shrink-0 cursor-not-allowed items-center rounded-full bg-primary/40 px-6 text-sm font-medium text-primary-foreground/70"
+          >
+            {t("bookNowButton")}
+          </span>
+        )}
       </div>
     </>
   );

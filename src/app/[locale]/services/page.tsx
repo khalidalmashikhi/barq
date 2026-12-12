@@ -174,9 +174,9 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main id="main-content" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10">
+      <main id="main-content" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">{t("title")}</h1>
           <p className="mt-1 text-sm text-foreground/70">
             {result.totalCount > 0 ? t("availableCount", { count: result.totalCount }) : t("exploreAvailable")}
           </p>
@@ -208,7 +208,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
             messageClassName="text-foreground/60"
           />
         ) : (
-          <FadeIn className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <FadeIn className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {result.items.map((service) => {
               // Resolve governorate + pricing-unit for display, server-side, so the
               // client card keeps receiving ready strings (never raw codes). Both
@@ -231,7 +231,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                   availability={service.bookability}
                   location={regionKey ? tCommon(regionKey) : undefined}
                   coverImageUrl={service.coverUrl}
-                  imageAspect="premium"
+                  appearance="sands"
                 />
               );
             })}

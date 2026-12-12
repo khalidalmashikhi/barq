@@ -86,3 +86,58 @@ describe("ExperienceCard", () => {
     }
   });
 });
+
+// 2026-12-13 "Omani sands" design phase 3 — the opt-in app-style look keeps every rule above.
+describe("ExperienceCard appearance='sands'", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function strings(tree: any): string[] {
+    const out: string[] = [];
+    walk(tree, (n) => {
+      const c = n.props?.children;
+      if (typeof c === "string") out.push(c);
+      if (Array.isArray(c)) for (const x of c) if (typeof x === "string") out.push(x);
+    });
+    return out;
+  }
+
+  it("is still exactly one link to the detail page, with no buttons or raw anchors", () => {
+    const tree = ExperienceCard({ serviceId: "svc-9", title: "Khasab Dhow", providerName: "Acme", price: "25 OMR", appearance: "sands" });
+    let links = 0;
+    let href: string | undefined;
+    let others = 0;
+    walk(tree, (n) => {
+      if (n.type === LinkMock) {
+        links += 1;
+        href = n.props?.href as string;
+      }
+      if (n.type === "button" || n.type === "a") others += 1;
+    });
+    expect(links).toBe(1);
+    expect(href).toBe("/services/svc-9");
+    expect(others).toBe(0);
+  });
+
+  it("shows title, provider, governorate, 'From' price and the availability label — nothing invented", () => {
+    const text = strings(
+      ExperienceCard({
+        serviceId: "s",
+        title: "Khasab Dhow",
+        providerName: "Acme",
+        price: "10 OMR",
+        priceIsFrom: true,
+        location: "Musandam",
+        availability: "NO_CURRENT_AVAILABILITY",
+        appearance: "sands",
+      }),
+    );
+    expect(text).toEqual(expect.arrayContaining(["Khasab Dhow", "Acme", "Musandam", "fromPrice:10 OMR", "availabilityNone"]));
+  });
+
+  it("falls back to the neutral 'price unavailable' label and omits absent chips", () => {
+    const text = strings(ExperienceCard({ serviceId: "s", title: "t", providerName: "p", appearance: "sands" }));
+    expect(text).toContain("priceUnavailableLabel");
+    for (const key of ["availabilityBookable", "availabilityOpen", "availabilityNone", "availabilityUnavailable"]) {
+      expect(text).not.toContain(key);
+    }
+  });
+});

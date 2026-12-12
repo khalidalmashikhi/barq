@@ -238,3 +238,41 @@ describe("ServiceDetailView booking CTA by bookability (public)", () => {
     expect(findBookLink(tree)).toBe(true);
   });
 });
+
+// 2026-12-13 "Omani sands" design phase 3 — the MOBILE booking bar mirrors the sidebar card's rules.
+describe("ServiceDetailView mobile booking bar", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function bookLinkCount(tree: any): number {
+    let n = 0;
+    collect(tree, (node) => {
+      if (node.type === LinkMock && typeof node.props?.href === "string" && node.props.href.endsWith("/book")) n += 1;
+    });
+    return n;
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function disabledCount(tree: any): number {
+    let n = 0;
+    collect(tree, (node) => {
+      if (node.props?.["aria-disabled"] === "true") n += 1;
+    });
+    return n;
+  }
+
+  it("bookable public service → the sidebar AND the mobile bar each link to the booking form", async () => {
+    const tree = (await ServiceDetailView({ ...commonProps, mode: "public", bookability: "BOOKABLE_NOW" })) as ReactElement;
+    expect(bookLinkCount(tree)).toBe(2);
+    expect(disabledCount(tree)).toBe(0);
+  });
+
+  it("no dates → no booking link anywhere; both places show the honest disabled state", async () => {
+    const tree = (await ServiceDetailView({ ...commonProps, mode: "public", bookability: "NO_CURRENT_AVAILABILITY" })) as ReactElement;
+    expect(bookLinkCount(tree)).toBe(0);
+    expect(disabledCount(tree)).toBe(2);
+  });
+
+  it("provider/admin preview → no booking link; disabled placeholders only", async () => {
+    const tree = (await ServiceDetailView({ ...commonProps, mode: "provider-preview" })) as ReactElement;
+    expect(bookLinkCount(tree)).toBe(0);
+    expect(disabledCount(tree)).toBe(2);
+  });
+});

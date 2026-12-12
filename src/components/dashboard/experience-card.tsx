@@ -53,6 +53,13 @@ type ExperienceCardProps = {
    * opt in per call site so public marketing pages can differ from the dashboard.
    */
   imageAspect?: "legacy" | "premium";
+  /**
+   * 2026-12-13 "Omani sands" design phase 3 — opt-in app-style look for the customer Explore list:
+   * an inset, rounded image inside a cream card, the governorate as a navy chip and the availability
+   * as a small badge on the image, then title, provider and price. Same facts, same single link.
+   * "default" keeps every other surface (dashboard, provider, landing) exactly as before.
+   */
+  appearance?: "default" | "sands";
 };
 
 export function ExperienceCard({
@@ -71,10 +78,70 @@ export function ExperienceCard({
   layout = "vertical",
   className,
   imageAspect = "legacy",
+  appearance = "default",
 }: ExperienceCardProps) {
   const isHorizontal = layout === "horizontal";
   const tServices = useTranslations("services");
   const priceLabel = price ? (priceIsFrom ? tServices("fromPrice", { price }) : price) : tServices("priceUnavailableLabel");
+
+  if (appearance === "sands") {
+    const bookable = availability ? isBookable(availability) : false;
+    return (
+      <Link
+        href={`/services/${serviceId}`}
+        aria-label={title}
+        className={clsx(
+          "group block h-full rounded-[1.75rem] border border-foreground/10 bg-card p-2 transition-shadow duration-300 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+          className
+        )}
+      >
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.35rem] bg-accent/10">
+          {coverImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- provider-supplied Supabase host; next/image remotePatterns is a POST-LAUNCH follow-up
+            <img
+              src={coverImageUrl}
+              alt={title}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : imageSrc ? (
+            <DestinationImage src={imageSrc} alt={title} className="transition-transform duration-500 group-hover:scale-105" />
+          ) : (
+            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-accent/10 text-primary/25">
+              <BrandPattern tone={getBrandPatternTone(serviceId || title)} className="absolute inset-0" />
+              <MapPin size={28} strokeWidth={1.5} className="relative" aria-hidden />
+            </div>
+          )}
+
+          {location ? (
+            <span className="absolute start-2.5 top-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+              {location}
+            </span>
+          ) : null}
+
+          {/* Compact, truthful availability signal (Discovery & Detail Truthfulness) — never a seat count. */}
+          {availability ? (
+            <span
+              className={clsx(
+                "absolute bottom-2.5 end-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-full bg-card/95 px-3 py-1 text-xs font-semibold",
+                bookable ? "text-secondary-700" : "text-foreground/70"
+              )}
+            >
+              {tServices(bookabilityLabelKey(availability))}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex items-end justify-between gap-3 px-2 pb-1.5 pt-3">
+          <div className="min-w-0">
+            <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">{title}</h3>
+            <p className="mt-0.5 truncate text-sm text-foreground/70">{providerName}</p>
+          </div>
+          <span className="max-w-[50%] shrink-0 text-end text-base font-bold leading-snug text-primary">{priceLabel}</span>
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <Link
