@@ -1104,6 +1104,46 @@ The merge went to staging only, as a normal merge commit pinned to the PR head; 
 
 Production readiness remains **NO-GO**, with Gate E not approved.
 
+### 2026-12-13 — "Omani sands" Home (design phase 2, PR #29, merge `80c0f15`): rollout to staging
+**Why:** phase 2 of the owner-approved **"Omani sands"** app-style direction (reference canvas https://claude.ai/artifact/MriT9f3RgxWaAfz2LTbaM2). Presentation only. **Product Direction — not yet an ADR.**
+
+**Owner approvals:** the owner approved implementing phase 2 and pushing it with a PR. On 2026-12-13 the owner approved publishing it to staging without a Preview review ("ينشر خلاص"). The merge was a normal merge commit into `staging` only, pinned to the verified head. No `main` / production change.
+
+**PR #29 — Home:**
+- Commits: `d382e01` (Home) and `e62b420` (review fix). Head `e62b420`.
+- Merge: `80c0f151b2b1d57b984ec82802b2f1e91dfe30e3`, parents `b2cfff5` and `e62b420`.
+- **What changed (Home only):**
+  - the hero is start-aligned, with a capsule search and a one-row scrolling governorate chip strip;
+  - the discovery groups appear as circular tiles;
+  - a new static "Why BARQ" strip (`TrustHighlights`) has three tiles: verified providers, every governorate, and a clear price;
+  - "Selected for you" became a two-column band of inset-image cards, with a "View all" link;
+  - the trip planner is a navy card, and the "Explore Oman" tiles are rounder.
+- **Review fix (`e62b420`):** Vercel Agent noted that "View all" dropped the selected governorate. It now keeps it (`/services?region=<CODE>`, or `/services` for All Oman), and a test covers both cases.
+- **i18n:** 8 new `home.*` keys in all 8 `landing.json` locales; parity passed.
+- **Truthfulness:** no new data or claims. The trust tiles restate existing rules: public listings require an approved provider, the governorate filter exists, and the total is shown before the request is sent.
+- **Validation:**
+  - typecheck, ESLint, parity, build and `bundle-scan` passed;
+  - Home tests passed: 35/35 on the fix, including the new `trust-highlights` (11) and `viewAllHref` tests;
+  - full Vitest: 6,741 passed, with 11 failures in the 2 known Windows-CRLF-only files;
+  - every check on head `e62b420` passed: Guards, Typecheck/Lint/Prisma/Tests/Build/Bundle scan, credential scan, Vercel Agent Review, and both Vercel builds.
+- **Local QA (seeded synthetic data, 390 px, ar / en):** no horizontal overflow and no target under 40 px. The Arabic page is 3,710 px tall, down from 4,094 px.
+
+**Rollout (`80c0f15`):**
+- `verify-deploy.mjs --project barq-staging --expect 80c0f15…` passed.
+- Deployment `dpl_A5QmfQSuJX9nEVxsap3tF8eHzjjT`: status Ready, built from branch `staging` at `80c0f15`, so the deployed SHA matches the merge.
+- 67 migrations found, none pending.
+- `/api/health` returned 200: `status`, `database` and `environment` ok, `otpProvider` twilio, `paymentProvider` NONE, unchanged.
+- **Post-merge checks:** CI run 49039311627 and Secret scan run 49039311563 succeeded.
+
+**Unchanged:**
+- `main` and Production remain at `ad4aa84`.
+- No Vercel or Supabase setting or variable was changed.
+- The branch `feat/home-omani-sands` was kept.
+
+**Next:** design phase 3, the Explore cards and the mobile booking bar on service detail. It is open as PR #30; merging it needs separate approval.
+
+Production readiness remains **NO-GO**, with Gate E not approved.
+
 ## Not yet dated / pending formal decision
 
 - **Dynamic Category Management, Dynamic Forms, Dynamic Pricing, Dynamic Commission Engine, AI-assisted translation workflow**: all stated as target direction (see `03-PRODUCT-REQUIREMENTS.md`, individual entity pages in `15-DATA-DICTIONARY.md`), but no implementation decision (schema design, engine architecture) has been made yet for any of them — that happens per-engine, in each engine's own separately-approved implementation phase. This timeline will gain a new entry, with a real date, when each is actually decided — not before.
