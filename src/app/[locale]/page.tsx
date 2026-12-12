@@ -13,13 +13,15 @@ import { PlanTripCard } from "@/components/home/plan-trip-card";
 import { DiscoveryGrid } from "@/components/home/discovery-grid";
 import { SelectedForYou } from "@/components/home/selected-for-you";
 import { ExploreOman } from "@/components/home/explore-oman";
+import { TrustHighlights } from "@/components/home/trust-highlights";
 
 // Public customer Home (HOME-1) — the minimal, premium tourism-marketplace
 // landing built on the approved Home Discovery read model (getHomeDiscovery).
 //
-// Intentionally FIVE layers only — Hero/Search/Governorate, "What are you
-// looking for?" (the six discovery groups), "Selected for you" (the read model's
-// deterministic recommended list), Explore Oman, and the shared Footer. The prior
+// Intentionally few layers — Hero/Search/Governorate, "What are you looking for?"
+// (the six discovery groups), three static trust tiles (2026-12-11), "Selected for
+// you" (the read model's deterministic recommended list), the trip planner card,
+// Explore Oman, and the shared Footer. The prior
 // dense marketing page (12+ registry-driven sections) is deliberately retired for
 // this surface; the Homepage Section Registry backend is untouched and still
 // serves admin/experiments elsewhere.
@@ -66,10 +68,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main id="main-content" className="flex-1">
+        {/* 2026-12-11 "Omani sands" phase 2 order: search → categories → trust → picks → planner → regions. */}
         <HomeHero governorates={discovery.governorates} selectedGovernorate={discovery.selectedGovernorate} />
-        <PlanTripCard />
         <DiscoveryGrid region={discovery.selectedGovernorate} />
-        <SelectedForYou items={discovery.recommended} />
+        <TrustHighlights />
+        <SelectedForYou items={discovery.recommended} region={discovery.selectedGovernorate} />
+        <PlanTripCard />
         <ExploreOman destinations={discovery.destinations} />
       </main>
       <Footer />

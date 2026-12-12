@@ -163,6 +163,14 @@
     "allOman": "Весь Оман",
     "priceFrom": "От {price}",
     "searchAria": "Поиск услуг",
-    "governorateAria": "Выберите мухафазу"
+    "governorateAria": "Выберите мухафазу",
+    "viewAll": "Смотреть все",
+    "trustAria": "Почему BARQ",
+    "trustVerifiedTitle": "Проверенные поставщики",
+    "trustVerifiedBody": "Проверяются командой BARQ перед публикацией",
+    "trustRegionsTitle": "Все губернаторства",
+    "trustRegionsBody": "Ищите услуги по губернаторствам",
+    "trustPriceTitle": "Понятная цена",
+    "trustPriceBody": "Итог виден до отправки запроса"
   }
 }

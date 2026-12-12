@@ -29,8 +29,16 @@ const GROUP_LABEL_KEY = {
   MORE: "discoveryMore",
 } as const satisfies Record<DiscoveryGroupKey, string>;
 
+// 2026-12-11 "Omani sands" phase 2: circular category tiles in one horizontally scrolling row on phones
+// (a spread row from lg). Tints rotate through the logo's hues; the label sits under the circle.
 const CARD_CLASSNAME =
-  "group flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "group flex flex-col items-center gap-2 rounded-2xl p-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+const CIRCLE_TINTS = [
+  "bg-secondary/15 text-secondary-700",
+  "bg-primary/10 text-primary",
+  "bg-accent/15 text-accent-700",
+  "bg-muted/25 text-primary",
+] as const;
 
 type DiscoveryGridProps = {
   region: string | null;
@@ -41,27 +49,24 @@ export async function DiscoveryGrid({ region }: DiscoveryGridProps) {
   const items = discoveryNavItems(region);
 
   return (
-    <section aria-labelledby="home-discovery-heading" className="px-6 py-12 sm:py-16">
+    <section aria-labelledby="home-discovery-heading" className="py-6 sm:py-10">
       <div className="mx-auto max-w-6xl">
-        <h2
-          id="home-discovery-heading"
-          className="mb-8 text-center text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-        >
+        <h2 id="home-discovery-heading" className="mb-4 px-4 text-xl font-bold tracking-tight text-primary sm:px-6 sm:text-2xl">
           {t("home.whatLookingFor")}
         </h2>
 
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {items.map((item) => {
+        <ul className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:px-6 lg:justify-between [&::-webkit-scrollbar]:hidden">
+          {items.map((item, index) => {
             const Icon = discoveryIcon(item.iconKey);
             return (
-              <li key={item.key}>
+              <li key={item.key} className="w-[5.5rem] shrink-0">
                 <Link href={item.href} className={CARD_CLASSNAME}>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon size={22} strokeWidth={1.75} aria-hidden />
+                  <span
+                    className={`flex size-[4.75rem] items-center justify-center rounded-full transition-transform duration-200 group-hover:-translate-y-0.5 ${CIRCLE_TINTS[index % CIRCLE_TINTS.length]}`}
+                  >
+                    <Icon size={28} strokeWidth={1.6} aria-hidden />
                   </span>
-                  <span className="text-sm font-semibold text-foreground/90">
-                    {t(GROUP_LABEL_KEY[item.key as DiscoveryGroupKey])}
-                  </span>
+                  <span className="text-sm font-medium leading-snug text-foreground">{t(GROUP_LABEL_KEY[item.key as DiscoveryGroupKey])}</span>
                 </Link>
               </li>
             );

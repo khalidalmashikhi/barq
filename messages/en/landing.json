@@ -163,6 +163,14 @@
     "allOman": "All Oman",
     "priceFrom": "From {price}",
     "searchAria": "Search services",
-    "governorateAria": "Choose a governorate"
+    "governorateAria": "Choose a governorate",
+    "viewAll": "View all",
+    "trustAria": "Why BARQ",
+    "trustVerifiedTitle": "Verified providers",
+    "trustVerifiedBody": "Reviewed by the BARQ team before listing",
+    "trustRegionsTitle": "Every governorate",
+    "trustRegionsBody": "Browse services by governorate",
+    "trustPriceTitle": "Clear price",
+    "trustPriceBody": "See the total before you send a request"
   }
 }

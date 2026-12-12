@@ -25,16 +25,17 @@ export async function ExploreOman({ destinations }: ExploreOmanProps) {
   const tCommon = await getServerTranslator("common");
 
   return (
-    <section aria-labelledby="home-explore-heading" className="px-6 py-12 sm:py-16">
+    // 2026-12-11 "Omani sands" phase 2: same honest governorate tiles, in the app's rounder card shape.
+    <section aria-labelledby="home-explore-heading" className="px-4 py-6 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-col gap-1">
-          <h2 id="home-explore-heading" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <div className="mb-4 flex flex-col gap-1">
+          <h2 id="home-explore-heading" className="text-xl font-bold tracking-tight text-primary sm:text-2xl">
             {t("home.exploreOman")}
           </h2>
-          <p className="text-sm text-foreground/60">{t("home.exploreOmanSubtitle")}</p>
+          <p className="text-sm text-foreground/70">{t("home.exploreOmanSubtitle")}</p>
         </div>
 
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {destinations.map((gov) => {
             const labelKey = regionLabelKey(gov.code);
             if (!labelKey) return null;
@@ -42,7 +43,7 @@ export async function ExploreOman({ destinations }: ExploreOmanProps) {
               <li key={gov.code}>
                 <Link
                   href={governorateBrowseHref(gov.code)}
-                  className="group relative flex h-28 items-end overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="group relative flex h-28 items-end overflow-hidden rounded-[1.4rem] border border-foreground/10 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <BrandPattern tone={getBrandPatternTone(gov.code)} className="absolute inset-0 opacity-70" />
                   <span className="relative flex items-center gap-1.5 p-4 text-sm font-semibold text-foreground">

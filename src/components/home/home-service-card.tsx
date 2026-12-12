@@ -31,17 +31,20 @@ type HomeServiceCardProps = {
   className?: string;
 };
 
+// 2026-12-11 "Omani sands" phase 2: an inset, rounded image inside a cream card; the governorate rides
+// on the image as a navy chip and the availability as a small cream badge; then title and price.
+// Same props, same single <Link>, same facts — only the presentation changed.
 export function HomeServiceCard({ href, name, coverUrl, locationLabel, priceLabel, availabilityLabel = null, available = false, seed, className }: HomeServiceCardProps) {
   return (
     <Link
       href={href}
       aria-label={name}
       className={clsx(
-        "group block overflow-hidden rounded-2xl border border-border bg-card shadow-premium transition-shadow duration-300 hover:shadow-premium-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "group block h-full rounded-[1.6rem] border border-foreground/10 bg-card p-2 transition-shadow duration-300 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         className,
       )}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-accent/10">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.25rem] bg-accent/10">
         {coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- provider-supplied Supabase host; next/image remotePatterns is a POST-LAUNCH follow-up
           <img
@@ -56,27 +59,29 @@ export function HomeServiceCard({ href, name, coverUrl, locationLabel, priceLabe
             <MapPin size={28} strokeWidth={1.5} className="relative" aria-hidden />
           </div>
         )}
-      </div>
-
-      <div className="flex flex-col gap-1.5 p-4">
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-foreground">{name}</h3>
 
         {locationLabel ? (
-          <span className="flex items-center gap-1 text-xs text-foreground/65">
-            <MapPin size={13} strokeWidth={1.75} aria-hidden />
+          <span className="absolute start-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
             {locationLabel}
           </span>
         ) : null}
 
-        {priceLabel ? <span className="mt-1 text-sm font-semibold text-primary">{priceLabel}</span> : null}
-
-        {/* Compact, truthful availability signal — one line, a dot + short label. */}
+        {/* Compact, truthful availability signal on the image. */}
         {availabilityLabel ? (
-          <span className={clsx("flex items-center gap-1.5 text-xs font-medium", available ? "text-success" : "text-foreground/45")}>
-            <span aria-hidden className={clsx("h-1.5 w-1.5 rounded-full", available ? "bg-success" : "bg-foreground/30")} />
+          <span
+            className={clsx(
+              "absolute bottom-2 end-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold",
+              available ? "text-secondary-700" : "text-foreground/70",
+            )}
+          >
             {availabilityLabel}
           </span>
         ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1 px-1.5 pb-1.5 pt-2.5">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">{name}</h3>
+        {priceLabel ? <span className="text-base font-bold text-primary">{priceLabel}</span> : null}
       </div>
     </Link>
   );
