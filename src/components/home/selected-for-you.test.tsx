@@ -86,4 +86,26 @@ describe("SelectedForYou", () => {
   it("renders nothing (honest empty) when there are no recommendations", async () => {
     expect(await SelectedForYou({ items: [] })).toBeNull();
   });
+
+  // PR #29 review: "View all" must keep the Home's governorate scope instead of widening to all of Oman.
+  function viewAllHref(element: unknown): string | null {
+    if (!element || typeof element !== "object") return null;
+    if (Array.isArray(element)) {
+      for (const child of element) {
+        const found = viewAllHref(child);
+        if (found) return found;
+      }
+      return null;
+    }
+    const el = element as AnyElement;
+    if (el.props?.children === "home.viewAll" && typeof el.props.href === "string") return el.props.href as string;
+    return viewAllHref(el.props?.children);
+  }
+
+  it("'View all' keeps the selected governorate, and opens the full browse when Home is All Oman", async () => {
+    const items = [card({ id: "x" })] as never[];
+    expect(viewAllHref(await SelectedForYou({ items, region: "DHOFAR" }))).toBe("/services?region=DHOFAR");
+    expect(viewAllHref(await SelectedForYou({ items, region: null }))).toBe("/services");
+    expect(viewAllHref(await SelectedForYou({ items }))).toBe("/services");
+  });
 });

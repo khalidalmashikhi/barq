@@ -72,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <HomeHero governorates={discovery.governorates} selectedGovernorate={discovery.selectedGovernorate} />
         <DiscoveryGrid region={discovery.selectedGovernorate} />
         <TrustHighlights />
-        <SelectedForYou items={discovery.recommended} />
+        <SelectedForYou items={discovery.recommended} region={discovery.selectedGovernorate} />
         <PlanTripCard />
         <ExploreOman destinations={discovery.destinations} />
       </main>

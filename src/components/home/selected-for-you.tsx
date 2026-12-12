@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { getServerTranslator } from "@/lib/i18n/get-server-translator";
 import { regionLabelKey } from "@/lib/regions";
-import { serviceCardHref } from "@/lib/discovery/home-nav";
+import { governorateBrowseHref, serviceCardHref } from "@/lib/discovery/home-nav";
 import { bookabilityLabelKey, isBookable } from "@/lib/services/bookability";
 import type { DiscoveryCard } from "@/lib/discovery/get-home-discovery";
 import { HomeServiceCard } from "./home-service-card";
@@ -15,9 +15,11 @@ import { HomeServiceCard } from "./home-service-card";
 
 type SelectedForYouProps = {
   items: DiscoveryCard[];
+  /** The governorate the Home is scoped to (or null for All Oman) — "View all" keeps the same scope. */
+  region?: string | null;
 };
 
-export async function SelectedForYou({ items }: SelectedForYouProps) {
+export async function SelectedForYou({ items, region = null }: SelectedForYouProps) {
   if (items.length === 0) return null;
 
   const t = await getServerTranslator("landing");
@@ -37,7 +39,7 @@ export async function SelectedForYou({ items }: SelectedForYouProps) {
             <p className="text-sm text-foreground/70">{t("home.selectedForYouSubtitle")}</p>
           </div>
           <Link
-            href="/services"
+            href={region ? governorateBrowseHref(region) : "/services"}
             className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             {t("home.viewAll")}
