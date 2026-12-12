@@ -1030,6 +1030,80 @@ The merge went to staging only, as a normal merge commit pinned to the PR head; 
 - A second admin account and admin MFA.
 - Monitoring and a production rollback path.
 
+### 2026-12-12 — Vehicle review step-3 clarity (PR #26, merge `c72651c`) and the "Omani sands" app shell (PR #27, merge `d1e569b`): rollout to staging
+**Why:**
+- PR #26 makes wizard step 3 ("review vehicle details") answer on a phone what is missing, where to fix it, and why "Create vehicle" is disabled.
+- PR #27 is phase 1 of the owner-approved **"Omani sands"** design direction: an app feel instead of a website feel. The reference canvas, inspired by the owner's own storefront and approved on 2026-12-11, is https://claude.ai/artifact/MriT9f3RgxWaAfz2LTbaM2.
+- **Product Direction — not yet an ADR.** Both PRs are presentation only.
+
+**Owner approvals:** each step was approved separately: implementing locally, pushing and opening each PR, merging PR #26, and merging PR #27. Both are normal merge commits into `staging` only, each pinned to its verified head. No `main` / production change.
+
+**PR #26 — vehicle review step-3 clarity:**
+- PR head: `3ea5c8b083642ebe79e88cea052dfd18886acf2d`.
+- Merge: `c72651c9fd4df99535edd75e2317986de3550298`, parents `17c8ce5` and `3ea5c8b`.
+- 19 files:
+  - the onboarding review form, `page.tsx` and the shared `field-assist.tsx`;
+  - 8 locale files, with 5 keys added and 3 removed;
+  - the updated layout tests;
+  - a Storybook story of the real form with a local mock of its server actions.
+- **What changed:**
+  - a summary first ("N required items left"), each item a link that focuses its field;
+  - "required to create" kept apart from "suggestions to review";
+  - capacity is edited in one place only, with licensed vs bookable capacity defined side by side;
+  - a `compact` suggestion layout, used by onboarding only;
+  - the actions moved into the page flow, because the pinned bar covered about 129 px of a 375 × 812 screen.
+- **Unchanged:** validation, reading/OCR/consent, OTP, save/create/cancel behaviour, trust and review rules, and the privacy of registration data.
+- **CI:** checks on the head passed, and post-merge CI run 45521459476 succeeded.
+- **The staging build of `c72651c` failed after a successful build,** at Vercel's deploy step: "Creating Vercel Functions … temporarily throttled".
+  - Migrations ran and found nothing pending.
+  - Root cause found later: the Vercel team's billing status was **overdue**. The owner paid on 2026-12-12 and the status is now active.
+  - `c72651c` was therefore never served on its own. It went live inside the PR #27 deployment below.
+- **Preview sign-in limit (pre-existing, not caused by either PR):**
+  - signing in on a Preview domain fails, because the browser auth client posts to the build-time `NEXT_PUBLIC_BETTER_AUTH_URL` and the server trusts only `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL`;
+  - Previews are also behind Vercel SSO;
+  - signed-in QA therefore happens on `barq-staging.vercel.app`.
+
+**PR #27 — "Omani sands" app shell (customer surfaces):**
+- PR head: `da5596f5fb116af55146abbb312f8056b179233d`.
+- Merge: `d1e569b9c1c18037ad972eb928e743c0a8a64f64`, parents `c72651c` and `da5596f`.
+- 4 files: `tailwind.config.ts`, `globals.css`, `customer-bottom-nav.tsx` and `navbar.tsx`. `scope-check`: no sensitive areas touched.
+- **Tokens:**
+  - Tailwind `background` and `card` read `rgb(var(--rgb-*) / <alpha-value>)`.
+  - The `:root` defaults are exactly the previous values (`#F7F8FA` / `#FFFFFF`), so provider, admin, auth and static pages render unchanged.
+- **Customer surfaces only:** the routes that render the shared customer bottom navigation (`body:has([data-customer-bottom-nav])`, server-rendered) get a sand canvas `#F6F1E8` and cream cards `#FFFCF6`. `text-foreground/60` stays AA.
+- **Bottom navigation:** it floats 12 px from the edges, lifted at least 12 px above the safe area, with a 28 px radius. Same five tabs, destinations and gating. The body's bottom padding goes from 4rem to 5.5rem.
+- **Phone header:** a compact app bar with no divider. From `lg` it is unchanged.
+- **Local QA (real app, disposable database, 390 px, ar / en):**
+  - customer pages are sand with the floating bar, and the last content clears the bar;
+  - `/ar/login` and `/ar/about` stay `rgb(247, 248, 250)`.
+- **Validation:**
+  - typecheck, ESLint, build and `bundle-scan` passed;
+  - full Vitest: 6,730 passed, with 11 failures in 2 untouched files caused only by the Windows CRLF checkout (both pass on LF);
+  - CI on the head passed.
+
+**Rollout (`d1e569b`, carrying both PRs):**
+- `verify-deploy.mjs --project barq-staging --expect d1e569b…` passed.
+- Deployment `dpl_G42PwmK26ePc6Ea9AE2cehkuDwFF`: status Ready, built from branch `staging` at `d1e569b`, so the deployed SHA matches the merge.
+- 67 migrations found, `No pending migrations to apply.`
+- `/api/health` returned 200: `status`, `database` and `environment` ok, `otpProvider` twilio, `paymentProvider` NONE, unchanged.
+- `/ar`, `/en`, `/ar/services` and `/ar/login` returned 200.
+- Checked live:
+  - `/ar` renders `rgb(246, 241, 232)` with the floating navigation;
+  - `/ar/login` stays `rgb(247, 248, 250)` with no navigation.
+- The staging `_prisma_migrations` fingerprint is unchanged: 67/67, `46809d9a126fd0411f9f3121dca77881`.
+- **Post-merge checks:** CI run 48901282047 and Secret scan run 48901282026 succeeded.
+
+**Unchanged:**
+- `main` and Production remain at `ad4aa84`, with no new `barq` Production deployment.
+- No Vercel or Supabase setting or variable was changed. The billing payment was the owner's own action.
+- The branches `feat/vehicle-review-step3-clarity` and `feat/app-shell-omani-sands` were kept.
+
+**Next (separately approved):**
+- design phase 2: the Home layout;
+- iPhone QA of step 3 while signed in.
+
+Production readiness remains **NO-GO**, with Gate E not approved.
+
 ## Not yet dated / pending formal decision
 
 - **Dynamic Category Management, Dynamic Forms, Dynamic Pricing, Dynamic Commission Engine, AI-assisted translation workflow**: all stated as target direction (see `03-PRODUCT-REQUIREMENTS.md`, individual entity pages in `15-DATA-DICTIONARY.md`), but no implementation decision (schema design, engine architecture) has been made yet for any of them — that happens per-engine, in each engine's own separately-approved implementation phase. This timeline will gain a new entry, with a real date, when each is actually decided — not before.
