@@ -1144,6 +1144,58 @@ Production readiness remains **NO-GO**, with Gate E not approved.
 
 Production readiness remains **NO-GO**, with Gate E not approved.
 
+### 2026-12-13 — "Omani sands" Explore cards + mobile booking bar (design phase 3, PR #30, merge `207f448`) and the phase 2 docs (PR #31, merge `34b4e13`): rollout to staging
+**Why:** phase 3 of the owner-approved **"Omani sands"** direction (reference canvas https://claude.ai/artifact/MriT9f3RgxWaAfz2LTbaM2). With this phase the canvas's three screens are in code: Home, Explore and Service detail. Presentation only. **Product Direction — not yet an ADR.**
+
+**Owner approvals:** after the Home rollout the owner asked to finish the remaining work ("كملها"). On 2026-12-13 the owner explicitly approved merging PR #30 and PR #31 ("ادمج"). Both were normal merge commits into `staging` only, each pinned to its verified head. No `main` / production change.
+
+**PR #30 — Explore + service detail:**
+- Head `112e53e1c40b24fcb6d1bfccd99a04998715f518`.
+- Merge `207f44809c6fb0e5e0c2d67fbef97064d876b8d1`, parents `8bd1ea1` and `112e53e`.
+- 6 files: `services/page.tsx`, `experience-card.tsx` (+ test), `service-detail-view.tsx` (+ test) and `service-filters.tsx`. `scope-check`: no sensitive areas touched.
+- **`ExperienceCard appearance="sands"` (opt-in):**
+  - an inset rounded image with a navy governorate chip and an availability badge, then title, provider and price;
+  - still one link, with the same truthful facts and fallbacks;
+  - only `/services` uses it, so the dashboard, provider and landing callers keep the default look.
+- **`/services`:** a navy heading, tighter mobile spacing, and a cream capsule filter form with a 40 px+ search button.
+- **Service detail, mobile booking bar:**
+  - it sticks just above the floating bottom nav (5.5rem + safe area) and shows the price and the next step;
+  - it uses exactly the same rules as the sidebar card: an active "Book now" only when the service is bookable and the page is in public mode, the honest disabled reason otherwise, and a disabled placeholder in provider/admin previews;
+  - desktop keeps the sticky sidebar card.
+- **Service detail, polish:**
+  - rounder cream cards for the facts, slots, FAQ and price;
+  - the sticky section tabs moved from `top-[74px]` to `top-[68px] lg:top-[78px]`. The header is 69 px on phones (since phase 1) and 81 px (ar) / 78.6 px (en) on desktop, so 74 px left a gap on phones and overlapped on desktop. The header (z-40) covers the 1–3 px overlap.
+- **Unchanged:** data, queries, booking rules, schema and translations (no new keys).
+- **Validation:**
+  - typecheck, ESLint, `prisma validate`, parity, build and `bundle-scan` passed;
+  - focused tests passed (72), plus new tests for the sands card and the booking bar (bookable / no dates / preview);
+  - full Vitest: 6,748 passed, with 11 failures in the 2 known Windows-CRLF-only files;
+  - every check on the head passed. Vercel Agent Review was skipped.
+- **Local QA (seeded synthetic data):**
+  - 390 × 844 in ar and en: no horizontal overflow, sand canvas, Book links at least 44 px tall;
+  - the bar parks above the footer at the end of the page;
+  - at 1440 px the sidebar shows with no bar.
+- **Known, pre-existing:** the section-tab links and the FAQ summaries are under 40 px tall. Phase 3 did not change them.
+
+**PR #31:** the docs-only follow-up for PR #29 (the Home rollout). Head `8bd1ea1`, merge `34b4e13fecec3ac443a75be40f9d063c222d2df5`.
+
+**Rollout (`34b4e13`, carrying both PRs):**
+- `verify-deploy.mjs --project barq-staging --expect 34b4e13…` passed.
+- Deployment `dpl_4ciLQ6DxfcNqzVMRGcrWUtnsqYCZ`: status Ready, built from branch `staging` at `34b4e13`, so the deployed SHA matches the merge.
+- 67 migrations found, none pending.
+- `/api/health` returned 200: `status`, `database` and `environment` ok, `otpProvider` twilio, `paymentProvider` NONE, unchanged.
+- `/ar`, `/ar/services` and `/en/services` returned 200. The live markup shows the sands cards on `/ar/services` and the booking bar on a service detail page.
+- **Post-merge checks on `34b4e13`:** Secret scan run 49044108636 succeeded. CI run 49044108707 was still queued when this entry was written, and CI run 49044102279 on `207f448` was in progress; the same checks had already passed on both PR heads.
+
+**Unchanged:**
+- `main` and Production remain at `ad4aa84`.
+- No Vercel or Supabase setting or variable was changed.
+- The branches `feat/explore-service-omani-sands` and `docs/staging-rollout-home-phase2` were kept.
+
+**Next (separately approved):** signed-in iPhone QA of the new customer screens and of vehicle step 3 on `barq-staging.vercel.app`.
+
+Production readiness remains **NO-GO**, with Gate E not approved.
+
 ## Not yet dated / pending formal decision
 
 - **Dynamic Category Management, Dynamic Forms, Dynamic Pricing, Dynamic Commission Engine, AI-assisted translation workflow**: all stated as target direction (see `03-PRODUCT-REQUIREMENTS.md`, individual entity pages in `15-DATA-DICTIONARY.md`), but no implementation decision (schema design, engine architecture) has been made yet for any of them — that happens per-engine, in each engine's own separately-approved implementation phase. This timeline will gain a new entry, with a real date, when each is actually decided — not before.
