@@ -122,13 +122,13 @@ export async function ServiceFilters({
 
   return (
     <div className="flex flex-col gap-3">
-      <form method="get" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-premium">
+      <form method="get" className="flex flex-col gap-3 rounded-[1.75rem] border border-foreground/10 bg-card p-3 sm:p-4">
         {/* Preserves the category filter across every other submission
             of this form (search, price range, sort) — the same
             "don't silently drop an active filter" rule every other
             param here already gets. */}
         {currentCategory && <input type="hidden" name="category" value={currentCategory} />}
-        <div className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div className="flex min-h-12 items-center gap-2 rounded-full border border-foreground/10 bg-background py-1.5 pe-1.5 ps-4 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
           <Search size={18} strokeWidth={1.75} className="shrink-0 text-foreground/60" />
           <input
             type="search"
@@ -140,7 +140,7 @@ export async function ServiceFilters({
           />
           <button
             type="submit"
-            className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="shrink-0 rounded-full bg-primary min-h-10 px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             {t("searchButton")}
           </button>
